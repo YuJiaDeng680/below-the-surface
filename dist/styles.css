@@ -3362,13 +3362,13 @@ body:has(.compare-tray:not([hidden])) .sound-dock {
   flex-direction: column;
   flex: 1;
 }
-.species-face h2 {
+.species-face h3 {
   font-size: 1.8rem;
   letter-spacing: -0.04em;
   line-height: 1.2;
   margin: 0 0 10px;
 }
-.species-face h2 a:hover {
+.species-face h3 a:hover {
   color: #b8d9e9;
 }
 .species-latin {
@@ -3435,7 +3435,7 @@ body:has(.compare-tray:not([hidden])) .sound-dock {
   line-height: 1.7;
   font-size: 1rem;
 }
-.species-back-title h2 {
+.species-back-title h3 {
   font-size: 1.6rem;
 }
 .species-back .species-latin {
@@ -3600,7 +3600,7 @@ body:has(.compare-tray:not([hidden])) .sound-dock {
   .species-back {
     padding: 20px;
   }
-  .species-face h2 {
+  .species-face h3 {
     font-size: 1.65rem;
   }
   .atlas-controls .interest-filters {
@@ -3657,5 +3657,188 @@ body:has(.compare-tray:not([hidden])) .sound-dock {
   .species-turner,
   .species-photo-link img {
     transition: none;
+  }
+}
+.hero-actions {
+  flex-wrap: wrap;
+}
+.marine-atlas {
+  padding-top: 42px;
+  padding-bottom: 85px;
+  border-top: 1px solid #294253;
+}
+.marine-atlas .atlas-title-row {
+  margin: 0 0 48px;
+  align-items: center;
+}
+.marine-atlas .atlas-title-row h2 {
+  font-size: clamp(2.8rem, 4.4vw, 4.9rem);
+  line-height: 1.13;
+  margin: 0;
+  letter-spacing: -0.045em;
+}
+.marine-atlas .atlas-title-row h2 em {
+  color: #adcbdc;
+}
+.atlas-context {
+  margin-top: 24px;
+  padding: 20px 24px;
+  background: #102434;
+  border-left: 2px solid #88b2cb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.atlas-context p {
+  margin: 0;
+  color: #b4cbd9;
+}
+.atlas-context .text-link {
+  font-size: 0.875rem;
+}
+.atlas-expand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin: 36px 0 0;
+}
+.atlas-expand .text-link {
+  font-size: 0.875rem;
+}
+.atlas-research-inline {
+  padding: 0;
+  margin-top: 42px;
+  max-width: none;
+  border-bottom: 1px solid #2b4050;
+}
+.atlas-research-inline > summary {
+  font-size: 0.875rem;
+  color: #aac0cf;
+  padding: 21px 0;
+}
+.atlas-research-inline > p {
+  max-width: 840px;
+  font-size: 0.875rem;
+}
+.atlas-research-inline #atlas-credits {
+  padding: 20px 0 30px;
+  max-width: 1000px;
+  scroll-margin-top: 35px;
+}
+.atlas-research-inline h3 {
+  font-size: 1.8rem;
+}
+.atlas-research-inline #atlas-credits > p {
+  font-size: 0.875rem;
+}
+.profile-life {
+  margin: 35px 0;
+  padding-top: 28px;
+  border-top: 1px solid #304b5e;
+}
+.profile-life > p {
+  font-size: 0.875rem;
+  color: #9eb7c8;
+}
+.profile-life-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.profile-life-grid button {
+  padding: 0;
+  text-align: left;
+  border: 1px solid #29475b;
+  background: #0b1925;
+  overflow: hidden;
+}
+.profile-life-grid img {
+  width: 100%;
+  aspect-ratio: 1.4;
+  transition:
+    filter 0.3s,
+    transform 0.5s;
+}
+.profile-life-grid button:hover img {
+  filter: brightness(1.12);
+}
+.profile-life-grid span {
+  display: block;
+  font-size: 0.875rem;
+  padding: 12px 13px;
+  line-height: 1.6;
+}
+.profile-life > .text-link {
+  font-size: 0.875rem;
+}
+@media (max-width: 760px) {
+  .marine-atlas {
+    padding-top: 36px;
+    padding-bottom: 48px;
+  }
+  .marine-atlas .atlas-title-row {
+    margin-bottom: 30px;
+  }
+  .marine-atlas .atlas-title-row h2 {
+    font-size: 3rem;
+    margin-bottom: 25px;
+  }
+  .atlas-context {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .atlas-expand {
+    align-items: center;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .profile-life-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-actions {
+    gap: 15px 22px;
+  }
+}
+@media (max-width: 370px) {
+  .marine-atlas .atlas-title-row h2 {
+    font-size: 2.65rem;
+  }
+  .profile-life-grid {
+    gap: 12px;
+  }
+  .profile-life-grid span {
+    font-size: 0.875rem;
+    padding: 10px;
+  }
+  .hero-actions .hero-forecast-link {
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 601px) {
+  .species-grid:has(> .species-card:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.photo-journey {
+  padding-bottom: 48px;
+}
+.marine-atlas {
+  padding-top: 0;
+  border-top: 0;
+}
+.marine-atlas > .photo-research {
+  margin-top: 42px;
+}
+@media (max-width: 760px) {
+  .photo-journey {
+    padding-bottom: 35px;
+  }
+  .marine-atlas {
+    padding-top: 0;
   }
 }

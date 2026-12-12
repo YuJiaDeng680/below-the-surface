@@ -180,7 +180,11 @@ function mantaSVG(id) {
   </svg>`;
 }
 
-export function initPhotographyJourney({ onDiscover }) {
+export function initPhotographyJourney({
+  onDiscover,
+  onSceneChange = () => {},
+  onMeetLife = () => {},
+}) {
   const section = document.querySelector('#immersion');
   const panel = document.querySelector('#photo-panel');
   const tabs = [...section.querySelectorAll('[data-photo-mode]')];
@@ -326,6 +330,9 @@ export function initPhotographyJourney({ onDiscover }) {
     ])
       document.getElementById(id).textContent = scene[key];
     document.querySelector('#photo-wrecks').hidden = mode !== 'blue';
+    document.querySelector('#photo-meet-life').textContent =
+      mode === 'reef' ? 'Meet reef life' : 'Meet blue-water life';
+    if (animate) onSceneChange(mode);
     document.querySelector('#photo-still-creature').innerHTML =
       mode === 'reef' ? fishSVG(1) : mantaSVG(`manta-still-${++serial}`);
     if (animate) play(mode);
@@ -352,6 +359,9 @@ export function initPhotographyJourney({ onDiscover }) {
     else
       status.textContent = 'Wildlife motion off. Your photography notes stay in view.';
   });
+  document
+    .querySelector('#photo-meet-life')
+    .addEventListener('click', () => onMeetLife(current));
   document
     .querySelector('#photo-discover')
     .addEventListener('click', () => onDiscover(current));

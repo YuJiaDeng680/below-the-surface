@@ -5,119 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#050a10" />
     <meta name="description"
-      content="Meet the fish behind the photograph. Explore an illustrated marine life atlas, flip cards for field notes, and discover possible dive destinations." />
-    <title>Marine Life Atlas — Below the Surface</title>
+      content="Explore marine life as part of the Below the Surface journal." />
+    <title>Marine Life — Below the Surface</title>
     <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
     <link rel="stylesheet" href="./assets/fonts.css" />
-    <link rel="stylesheet" href="./styles.css?v=0.4.0" />
-    <script type="module" src="./atlas.js?v=0.4.0"></script>
+    <link rel="stylesheet" href="./styles.css?v=0.5.1" />
+    <script type="module" src="./atlas-redirect.js?v=0.5.1"></script>
   </head>
-  <body class="atlas-page">
-    <a class="skip-link" href="#atlas-collection">Skip to fish cards</a>
-
+  <body>
     <main class="wrap atlas-main">
-      <section class="atlas-intro" aria-labelledby="atlas-title">
-        <a class="atlas-return text-link" href="./index.html#immersion">Back to the journal</a>
-        <div class="atlas-title-row">
-          <h1 id="atlas-title" class="water-heading">
-            <span>Faces beneath</span><br /><span><em>the surface.</em></span>
-          </h1>
-          <div>
-            <p>
-              A flash of colour. A face in the reef.<br />A silhouette that makes you
-              pause.
-            </p>
-            <p>
-              These are the fish I would love to photograph. Follow a photograph to
-              possible destinations, or turn a card over to look a little closer.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="atlas-collection" aria-label="Marine life photo cards">
-        <div class="atlas-controls">
-          <div id="atlas-filters" class="interest-filters" role="group"
-            aria-label="Filter marine life">
-            <button class="interest-filter" data-chapter="all" aria-pressed="true">
-              All marine life
-            </button>
-            <button class="interest-filter" data-chapter="reef" aria-pressed="false">
-              Reef colours
-            </button>
-            <button class="interest-filter" data-chapter="blue" aria-pressed="false">
-              Blue-water silhouettes
-            </button>
-          </div>
-          <label class="atlas-search">
-            <span class="sr-only">Search common or scientific name</span>
-            <input id="atlas-search" type="search" placeholder="Find a fish, a colour, a name…"
-              autocomplete="off" />
-          </label>
-        </div>
-
-        <div class="atlas-results">
-          <p id="atlas-count" role="status">Loading the collection…</p>
-          <button id="atlas-reset" class="text-button text-link" hidden>Clear filters</button>
-        </div>
-        <div id="species-grid" class="species-grid"></div>
-        <div id="atlas-empty" class="empty-state" hidden>
-          <h2>No fish in this frame.</h2>
-          <p>Try another name or return to the whole collection.</p>
-          <button class="button button-dark" data-atlas-reset>Show all marine life</button>
-        </div>
-
-        <noscript>
-          <p class="no-script">
-            Please enable JavaScript to view and flip the marine life cards.
-            <a href="./index.html#explore">Return to destinations</a>.
-          </p>
-        </noscript>
-      </section>
-
-      <aside class="atlas-research">
-        <h2>A starting point for curiosity.</h2>
-        <p>
-          Destination matches combine a species’ regional range with suitable habitat in
-          this journal. They are places to research with a local guide, rather than
-          verified sightings at every site. Wildlife moves; no encounter is guaranteed.
-        </p>
-        <p>
-          Photography notes express my creative interests. Species information comes
-          from the museum and research links on each card. Photographs are reference
-          images from different locations; two are aquarium photographs, identified in
-          their credits. Rays, including mantas, are fish too.
-        </p>
-        <details id="atlas-credits">
-          <summary>Photographers, image licences & sources</summary>
-          <p>
-            All photographs retain their individual Creative Commons licences. Copies
-            are sized for the web and cropped in the layout. Image adaptations remain
-            under the stated licence. These licences apply to the photographs, not to
-            the entire website.
-          </p>
-          <ul id="atlas-credit-list" class="credits-list"></ul>
-        </details>
-      </aside>
+      <h1>Part of the same<br /><em>underwater story.</em></h1>
+      <p>
+        <a class="text-link" href="./index.html#marine-life">
+          Continue to marine life in the journal
+        </a>
+      </p>
     </main>
-
-    <footer class="site-footer wrap">
-      <div>
-        <a class="footer-brand" href="./index.html">Below the Surface.</a>
-        <p>Observe with care. Leave room for the wild.</p>
-      </div>
-      <div class="footer-links">
-        <a class="text-link" href="./index.html#explore">Explore destinations</a>
-        <a class="text-link" href="#atlas-credits">Photo credits</a>
-      </div>
-    </footer>
-
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <div class="sound-dock">
-      <button id="sound-toggle" class="sound-toggle" type="button" data-sound-toggle
-        aria-label="Turn sound on" aria-pressed="false" hidden>
-        <span class="sound-label">Enable sound</span>
-      </button>
-    </div>
   </body>
 </html>

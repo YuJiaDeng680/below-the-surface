@@ -1,8 +1,9 @@
-import { species } from './species.js?v=0.4.0';
-import { destinations, interests } from './destinations.js?v=0.4.0';
+import { initMarineAtlas } from './atlas.js?v=0.5.1';
+import { species } from './species.js?v=0.5.1';
+import { destinations, interests } from './destinations.js?v=0.5.1';
 import { initDiverCursor } from './cursor-diver.js';
 import { initOceanAudio } from './ocean-audio.js';
-import { initPhotographyJourney } from './photography-journey.js?v=0.4.0';
+import { initPhotographyJourney } from './photography-journey.js?v=0.5.1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -212,9 +213,8 @@ function renderDestinations() {
           sites and seasons with a local guide; encounters are not guaranteed.
         </p>
         <div class="species-match-links">
-          <a
-            class="text-link"
-            href="./marine-life.html#fish-${fish.id}">
+          <a class="text-link" href="#fish-${fish.id}"
+            data-action="species-return" data-id="${fish.id}">
             Back to the ${esc(fish.name.toLowerCase())} card
           </a>
           <button data-action="species-clear">Clear species selection</button>
@@ -226,6 +226,71 @@ function clearSpeciesURL() {
   const url = new URL(location.href);
   url.searchParams.delete('species');
   history.replaceState(null, '', url);
+}
+function chooseSpecies(id) {
+  const fish = species.find((s) => s.id === id);
+  if (!fish) return;
+  Object.assign(state, {
+    species: id,
+    interest: 'all',
+    query: '',
+    region: 'all',
+    sort: 'journal',
+  });
+  $('#search').value = '';
+  $('#region').value = 'all';
+  $('#sort').value = 'journal';
+  const url = new URL(location.href);
+  url.searchParams.set('species', id);
+  url.hash = 'explore';
+  history.pushState(null, '', url);
+  renderFilters();
+  renderDestinations();
+  $('#explore').scrollIntoView({
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'instant'
+      : 'smooth',
+  });
+  $('#explore-title').focus({ preventScroll: true });
+}
+function destinationLife(d) {
+  const matches = species.filter((s) => s.destinations.includes(d.id));
+  if (!matches.length) return '';
+  return `<section class="profile-life"
+    aria-label="Marine life to research around ${esc(d.name)}">
+    <h3 class="profile-detail-heading">A face to follow.</h3>
+    <p>
+      Regional habitat matches to research around ${esc(d.name)}. Sightings vary by site
+      and season.
+    </p>
+    <div class="profile-life-grid">
+      ${matches
+        .slice(0, 3)
+        .map(
+          (s) =>
+            `<button type="button" data-action="species-reveal" data-id="${s.id}">
+              <img src="./assets/species/${s.photo.file}" alt=""
+                width="240" height="160" loading="lazy" />
+              <span>${esc(s.name)}</span>
+            </button>`,
+        )
+        .join('')}
+    </div>
+    <button class="text-button text-link" data-action="destination-life" data-id="${d.id}">
+      Explore ${matches.length} related species
+    </button>
+  </section>`;
+}
+function goToAtlas(id, kind = 'species') {
+  lastDialogFocus = null;
+  $$('dialog[open]').forEach((dialog) => dialog.close());
+  requestAnimationFrame(() => {
+    if (kind === 'destination') marineAtlas.showDestination(id);
+    else marineAtlas.reveal(id);
+    const url = new URL(location.href);
+    url.hash = kind === 'destination' ? 'marine-life' : `fish-${id}`;
+    history.pushState(null, '', url);
+  });
 }
 function resetFilters() {
   Object.assign(state, {
@@ -302,11 +367,9 @@ function renderCompareTray() {
     .map((id) => {
       const d = byId(id);
       return `<div class="compare-chip">
-        <img
-          src="./assets/${d.image}"
-          alt=""/><span>${esc(d.name)}</span><button
-          data-action="compare-remove"
-          data-id="${id}"
+        <img src="./assets/${d.image}" alt="" />
+        <span>${esc(d.name)}</span>
+        <button data-action="compare-remove" data-id="${id}"
           aria-label="Remove ${esc(d.name)} from comparison">
           ${icon('close')}
         </button>
@@ -348,9 +411,9 @@ function openProfile(id) {
   state.profile = id;
   state.profileTab = 'overview';
   $('#profile-dialog').innerHTML = `<div class="profile-cover">
-      <img
-        src="./assets/${d.image}"
-        alt="${esc(d.imageAlt)}"/><span class="profile-coordinates">${d.coordinates} · Regional reference</span>${closeButton()}
+      <img src="./assets/${d.image}" alt="${esc(d.imageAlt)}" />
+      <span class="profile-coordinates">${d.coordinates} · Regional reference</span>
+      ${closeButton()}
     </div>
     <div class="profile-top">
       <div>
@@ -358,19 +421,14 @@ function openProfile(id) {
         <p class="card-location">${esc(d.country)} · ${esc(d.water)}</p>
       </div>
       <div class="profile-actions">
-        ${saveButton(d, true)}<button
-          class="button button-outline"
-          data-action="profile-compare"
-          data-id="${id}"
+        ${saveButton(d, true)}
+        <button class="button button-outline" data-action="profile-compare" data-id="${id}"
           aria-pressed="${state.compare.includes(id)}">
           ${state.compare.includes(id) ? 'Remove comparison' : 'Add to compare'}
         </button>
       </div>
     </div>
-    <div
-      class="profile-tabs"
-      role="tablist"
-      aria-label="Destination information">
+    <div class="profile-tabs" role="tablist" aria-label="Destination information">
       ${[
         ['overview', 'Field notes'],
         ['forecast', 'Ocean forecast'],
@@ -378,12 +436,8 @@ function openProfile(id) {
       ]
         .map(
           ([tab, label]) =>
-            `<button
-              id="tab-${tab}"
-              class="profile-tab"
-              role="tab"
-              data-action="profile-tab"
-              data-id="${tab}"
+            `<button id="tab-${tab}" class="profile-tab" role="tab"
+              data-action="profile-tab" data-id="${tab}"
               aria-selected="${tab === 'overview'}"
               aria-controls="profile-panel"
               tabindex="${tab === 'overview' ? 0 : -1}">
@@ -392,12 +446,8 @@ function openProfile(id) {
         )
         .join('')}
     </div>
-    <div
-      id="profile-panel"
-      class="profile-tab-content"
-      role="tabpanel"
-      aria-labelledby="tab-overview"
-      tabindex="0"></div>`;
+    <div id="profile-panel" class="profile-tab-content" role="tabpanel"
+      aria-labelledby="tab-overview" tabindex="0"></div>`;
   renderProfileTab();
   openDialog('#profile-dialog');
   $('#profile-dialog').scrollTop = 0;
@@ -437,6 +487,7 @@ function renderProfileTab() {
         <h3 class="profile-detail-heading">Through my viewfinder</h3>
         <p>${esc(d.photoNote)}</p>
       </div>
+      ${destinationLife(d)}
       <h3 class="profile-detail-heading">Worth pausing for</h3>
       <ul class="observations">
         ${d.observations.map((o) => `<li>${esc(o)}</li>`).join('')}
@@ -444,10 +495,9 @@ function renderProfileTab() {
       <p class="profile-note">${esc(d.planning)}</p>
       <p class="source-note">
         Read more:
-        <a
-          href="${d.source}"
-          target="_blank"
-          rel="noopener noreferrer">${d.sourceName}</a>. Wildlife sightings vary.<br />
+        <a href="${d.source}" target="_blank" rel="noopener noreferrer">
+          ${d.sourceName}
+        </a>. Wildlife sightings vary.<br />
         Photography is illustrative of the experience
         and may have been taken elsewhere.
       </p>`;
@@ -464,12 +514,10 @@ function renderProfileTab() {
         </p>
         ${saveButton(d, true)}`;
     else
-      panel.innerHTML = `<label
-          class="profile-note-label"
-          for="personal-note">${esc(d.prompt)}</label><textarea
-          id="personal-note"
-          data-note="${d.id}"
-          maxlength="3000"
+      panel.innerHTML = `<label class="profile-note-label" for="personal-note">
+          ${esc(d.prompt)}
+        </label>
+        <textarea id="personal-note" data-note="${d.id}" maxlength="3000"
           placeholder="What draws you here? A creature to look for, a photo to make, a question to ask…">
 ${esc(journal[d.id].note)}</textarea>
         <p class="note-status">
@@ -505,33 +553,25 @@ function renderWishlist() {
                 .map(
                   (d) =>
                     `<article class="wishlist-item">
-                      <img
-                        src="./assets/${d.image}"
-                        alt="${esc(d.imageAlt)}"/>
+                      <img src="./assets/${d.image}" alt="${esc(d.imageAlt)}" />
                       <div>
                         <div class="wishlist-item-top">
                           <div>
                             <p class="card-location">${esc(d.country)}</p>
                             <h3>${esc(d.name)}</h3>
                           </div>
-                          <button
-                            class="remove-wish"
-                            data-action="save"
-                            data-id="${d.id}"
+                          <button class="remove-wish" data-action="save" data-id="${d.id}"
                             aria-label="Remove ${esc(d.name)} from wishlist">
                             ${icon('close')}
                           </button>
                         </div>
-                        <button
-                          class="text-button"
-                          data-action="profile"
-                          data-id="${d.id}">
-                          Read field notes</button><label
-                          class="sr-only"
-                          for="wish-note-${d.id}">Personal notes for ${esc(d.name)}</label><textarea
-                          id="wish-note-${d.id}"
-                          data-note="${d.id}"
-                          maxlength="3000"
+                        <button class="text-button" data-action="profile" data-id="${d.id}">
+                          Read field notes
+                        </button>
+                        <label class="sr-only" for="wish-note-${d.id}">
+                          Personal notes for ${esc(d.name)}
+                        </label>
+                        <textarea id="wish-note-${d.id}" data-note="${d.id}" maxlength="3000"
                           placeholder="A reason to go. A creature to meet. A note to your future self…">
 ${esc(journal[d.id].note)}</textarea>
                         <p class="note-status">
@@ -915,7 +955,10 @@ function showInfo(type) {
       </ul>
       <p>
         The marine life atlas uses separately licensed Wikimedia Commons photographs.
-        <a href="./marine-life.html#atlas-credits">View all atlas photo credits and species sources</a>.
+        <a
+          class="text-link"
+          href="#atlas-credits"
+          data-action="atlas-credits">View all atlas photo credits and species sources</a>.
       </p>
       <h3>Background film</h3>
       <p>
@@ -989,6 +1032,23 @@ document.addEventListener('click', (event) => {
     if (id === 'coral') photoJourney.play('reef');
   }
   if (action === 'reset') resetFilters();
+  if (action === 'species-return' || action === 'species-reveal') {
+    event.preventDefault();
+    goToAtlas(id);
+  }
+  if (action === 'destination-life') goToAtlas(id, 'destination');
+  if (action === 'atlas-credits') {
+    event.preventDefault();
+    lastDialogFocus = null;
+    $$('dialog[open]').forEach((dialog) => dialog.close());
+    $('#marine-life .atlas-research').open = true;
+    requestAnimationFrame(() => {
+      $('#atlas-credits').scrollIntoView({
+        behavior: motionPreference.matches ? 'instant' : 'smooth',
+      });
+      $('#atlas-credit-heading').focus({ preventScroll: true });
+    });
+  }
   if (action === 'species-clear') {
     state.species = null;
     clearSpeciesURL();
@@ -1026,11 +1086,10 @@ document.addEventListener('click', (event) => {
     $$('.forecast-day', panel).forEach((b) =>
       b.setAttribute('aria-pressed', String(b === button)),
     );
-    $('.forecast-day-note', panel).textContent =
-      `${dayLabel(button.dataset.date, {
-        month: 'short',
-        day: 'numeric',
-      })}: daily maximum ${button.dataset.value} m · not a dive safety rating.`;
+    $('.forecast-day-note', panel).textContent = `${dayLabel(button.dataset.date, {
+      month: 'short',
+      day: 'numeric',
+    })}: daily maximum ${button.dataset.value} m · not a dive safety rating.`;
   }
   if (action === 'about-open') showInfo('about');
   if (action === 'credits-open') showInfo('credits');
@@ -1197,7 +1256,17 @@ if ('IntersectionObserver' in window) {
 
 initDiverCursor();
 const oceanAudio = initOceanAudio({ announce: toast });
+const marineAtlas = initMarineAtlas({
+  root: $('#marine-life'),
+  onSelectSpecies: chooseSpecies,
+});
 const photoJourney = initPhotographyJourney({
+  onSceneChange(mode) {
+    marineAtlas.setChapter(mode);
+  },
+  onMeetLife(mode) {
+    marineAtlas.setChapter(mode, { scroll: true });
+  },
   onDiscover(mode) {
     const interest =
       mode === 'reef' ? 'coral' : mode === 'wrecks' ? 'wrecks' : 'wildlife';
@@ -1221,3 +1290,17 @@ const photoJourney = initPhotographyJourney({
     if (mode !== 'wrecks') photoJourney.play(mode);
   },
 });
+
+window.addEventListener('popstate', () => {
+  state.species =
+    species.find((s) => s.id === new URLSearchParams(location.search).get('species'))
+      ?.id || null;
+  renderDestinations();
+});
+function revealLinkedLife() {
+  const id = location.hash.startsWith('#fish-') ? location.hash.slice(6) : null;
+  if (id && species.some((s) => s.id === id)) marineAtlas.reveal(id);
+  if (location.hash === '#atlas-credits') $('#marine-life .atlas-research').open = true;
+}
+window.addEventListener('hashchange', revealLinkedLife);
+revealLinkedLife();
