@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050a10" />
+    <meta name="description"
+      content="An exploration journal for the underwater world. Discover dive destinations, compare experiences, read marine forecasts, and collect the places that pull you deeper." />
+    <title>Below the Surface — An Underwater Exploration Journal</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./assets/fonts.css" />
+    <link rel="stylesheet" href="./styles.css?v=0.4.0" />
+    <script type="module" src="./app.js?v=0.4.0"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#explore">Skip to destinations</a>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <img class="hero-image" src="./assets/ocean-poster.jpg"
+          alt="Fish drifting through a layered underwater coral landscape"
+          fetchpriority="high" width="1778" height="1000" />
+        <video id="ocean-film" class="hero-video"
+          data-src="./assets/ocean-film.mp4" poster="./assets/ocean-poster.jpg"
+          muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <div class="hero-shade"></div>
+
+        <div class="hero-content">
+          <h1 id="hero-title" class="water-hero">
+            <span>Below</span><br />
+            <span class="surface-line"><em>the surface.</em></span>
+          </h1>
+          <p class="hero-description">
+            Follow the light. Find your next frame.<br />
+            From reef colours to blue-water silhouettes.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-coral" href="#explore">Explore destinations</a>
+            <a class="hero-forecast-link" href="#ocean">Ocean forecast</a>
+          </div>
+        </div>
+
+        <div class="hero-bottom">
+          <a href="#immersion" class="scroll-discover">
+            An underwater exploration journal<span aria-hidden="true"></span>
+          </a>
+          <button id="film-toggle" class="film-toggle" type="button"
+            data-action="film-toggle" aria-label="Play background film"
+            aria-pressed="false" aria-controls="ocean-film">
+            <span class="film-toggle-label">Play film</span>
+            <span class="film-toggle-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+
+      <section id="immersion" class="photo-journey wrap" aria-labelledby="immersion-title">
+        <div class="photo-introduction">
+          <h2 id="immersion-title">My camera follows<br /><em>the light.</em></h2>
+          <div>
+            <p>
+              I’m drawn to the colour and small details of sunlit coral reefs. The first
+              15 metres are where I would begin looking for a photograph: a face in a
+              crevice, a flash of colour, a whole world in a small frame.
+            </p>
+            <p>
+              Then there is the pull of the blue. Larger silhouettes, quieter light, and
+              the stories a wreck can shelter. These are the two ways I want to explore.
+            </p>
+          </div>
+        </div>
+
+        <div class="photo-switch-row">
+          <div class="photo-depth-tabs" role="tablist"
+            aria-label="Explore through a photographer’s eye">
+            <button id="photo-tab-reef" class="photo-depth-tab" role="tab"
+              aria-selected="true" aria-controls="photo-panel" data-photo-mode="reef">
+              <span>Sunlit reef</span><small>0–15 m · Colour & detail</small>
+            </button>
+            <button id="photo-tab-blue" class="photo-depth-tab" role="tab"
+              aria-selected="false" aria-controls="photo-panel" tabindex="-1"
+              data-photo-mode="blue">
+              <span>Into the blue</span><small>Beyond 15 m · Light & scale</small>
+            </button>
+          </div>
+          <button id="photo-motion-toggle" class="photo-motion-toggle"
+            type="button" aria-pressed="true">
+            Wildlife motion on
+          </button>
+        </div>
+
+        <div id="photo-panel" class="photo-depth-panel" role="tabpanel"
+          aria-labelledby="photo-tab-reef" tabindex="0" data-mode="reef">
+          <figure class="photo-depth-image">
+            <img id="photo-scene" src="./assets/reef-hero.jpg"
+              alt="A diver above a colourful coral garden, an illustrative reef photograph"
+              loading="lazy" width="1200" height="800" />
+            <div class="photo-scene-shade"></div>
+            <div class="photo-scene-caption">
+              <span id="photo-scene-mood">A small world, in full colour.</span>
+              <span id="photo-scene-depth">0–15 m</span>
+            </div>
+            <span id="photo-still-creature" class="photo-still-creature"
+              aria-hidden="true"></span>
+          </figure>
+
+          <div class="photo-field-notes">
+            <h3 id="photo-story-title">Look closer.</h3>
+            <p id="photo-story">
+              I would begin with a sunlit reef and take my time. Coral branches and
+              crevices give fish places to shelter, turning a small patch of reef into a
+              scene full of life.
+            </p>
+            <dl class="photo-observations">
+              <div>
+                <dt>In my frame</dt>
+                <dd id="photo-subjects">
+                  Moray eels, pufferfish, triggerfish and reef-fish portraits, where
+                  present.
+                </dd>
+              </div>
+              <div>
+                <dt>How I would see it</dt>
+                <dd id="photo-approach">
+                  Colour, textures and small subjects. Watch from a respectful distance
+                  and let the scene unfold.
+                </dd>
+              </div>
+              <div>
+                <dt>What shapes the image</dt>
+                <dd id="photo-light">
+                  Shallow water can offer more ambient light. Water clarity, time of day
+                  and camera lighting still change the colours you capture.
+                </dd>
+              </div>
+            </dl>
+            <p id="photo-context" class="photo-context">
+              15 m is my creative chapter boundary. Reefs extend deeper, and diversity
+              varies by place and habitat.
+            </p>
+            <button id="photo-discover" class="text-button text-link" type="button">
+              Explore reef photography
+            </button>
+            <button id="photo-wrecks" class="text-button text-link photo-wreck-link"
+              type="button" hidden>
+              Find wreck stories
+            </button>
+          </div>
+        </div>
+
+        <div class="atlas-invitation">
+          <p>
+            A face in a crevice. A flash of colour. Meet the fish behind the
+            photographs, then follow them to a possible destination.
+          </p>
+          <a class="text-link" href="./marine-life.html">Open the marine life atlas</a>
+        </div>
+        <p id="photo-encounter-status" class="photo-encounter-status"
+          role="status" aria-live="polite">
+          Choose a scene to let its wildlife swim past.
+        </p>
+
+        <details class="photo-research">
+          <summary>The field notes behind these scenes</summary>
+          <div class="photo-research-grid">
+            <div>
+              <h3>Light changes gradually.</h3>
+              <p>
+                Water absorbs red light more readily than blue. A photograph’s colour
+                also depends on water clarity, the light path and any added lighting. My
+                15 m division expresses a photographic interest, rather than a
+                biological boundary.
+              </p>
+              <a href="https://oceanservice.noaa.gov/facts/oceanblue.html"
+                target="_blank" rel="noopener noreferrer">
+                NOAA · Light and ocean colour
+              </a>
+            </div>
+            <div>
+              <h3>Shelter creates a subject.</h3>
+              <p>
+                Coral structure provides food and shelter for many species. Shipwrecks
+                can also become habitat, with fish using gaps and sheltered spaces.
+                Wreck depths vary; this journal focuses on observing their exterior.
+              </p>
+              <a href="https://www.noaa.gov/education/resource-collections/marine-life/coral-reef-ecosystems"
+                target="_blank" rel="noopener noreferrer">
+                NOAA · Coral reef ecosystems
+              </a>
+              <a href="https://oceanservice.noaa.gov/facts/artificial-reef.html"
+                target="_blank" rel="noopener noreferrer">
+                NOAA · Artificial reefs
+              </a>
+            </div>
+            <div>
+              <h3>Animals cross our chapters.</h3>
+              <p>
+                Reef mantas also use shallow reefs and cleaning stations. Ocean sunfish
+                (Mola mola) have been observed moving into cold, deep water and
+                returning to warm near the surface. Neither animal belongs exclusively
+                below 15 m, and encounters depend on location and conditions.
+              </p>
+              <a href="https://marinemegafauna.org/species/reef-manta-ray"
+                target="_blank" rel="noopener noreferrer">
+                Marine Megafauna Foundation · Reef mantas
+              </a>
+              <a href="https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/1365-2656.12346"
+                target="_blank" rel="noopener noreferrer">
+                Nakamura et al. · Ocean sunfish research
+              </a>
+            </div>
+          </div>
+          <p class="photo-research-footnote">
+            Scenes express photographic interests, not a dive plan or a promise of
+            wildlife. Choose sites and depths with a qualified local dive professional,
+            within your training. Photographs illustrate the experience; the animated
+            animals are original illustrations.
+          </p>
+        </details>
+      </section>
+
+      <section id="explore" class="explore wrap" aria-labelledby="explore-title">
+        <div class="section-heading">
+          <h2 id="explore-title" class="water-heading">
+            <span>Follow your</span><br />
+            <span><em>curiosity.</em></span>
+          </h2>
+          <div class="explore-aside">
+            <p>
+              Coral gardens or forgotten wrecks.<br />
+              Choose the story you want to step into.
+            </p>
+            <div class="journal-tools">
+              <button class="compare-tool" data-action="compare-open">
+                Compare <span id="compare-count">0</span>
+              </button>
+              <button class="wishlist-nav" data-action="wishlist-open">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 3h12v18l-6-4-6 4z" />
+                </svg>
+                <span>My wishlist</span><span id="wishlist-count">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="species-match" class="species-match" role="region"
+          aria-label="Selected marine species" hidden></div>
+        <div id="interests" class="interest-filters" role="group"
+          aria-label="Filter destinations by interest"></div>
+
+        <div class="explore-toolbar">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 5 5" />
+            </svg>
+            <span class="sr-only">Search destinations, wildlife, or country</span>
+            <input id="search" type="search"
+              placeholder="Where does your curiosity lead?" autocomplete="off" />
+          </label>
+          <div class="toolbar-selects">
+            <label>
+              <span class="sr-only">Region</span>
+              <select id="region">
+                <option value="all">All regions</option>
+                <option>Asia Pacific</option>
+                <option>Caribbean</option>
+                <option>Red Sea</option>
+              </select>
+            </label>
+            <label>
+              <span class="sr-only">Sort destinations</span>
+              <select id="sort">
+                <option value="journal">Journal order</option>
+                <option value="az">Name: A to Z</option>
+                <option value="za">Name: Z to A</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="results-line">
+          <p id="results-count" aria-live="polite">7 places to get wonderfully lost</p>
+          <button id="reset-filters" class="text-button" data-action="reset" hidden>
+            Reset filters
+          </button>
+          <span class="compare-hint">Choose up to 3 destinations to compare</span>
+        </div>
+        <div id="destination-grid" class="destination-grid"></div>
+        <div id="no-results" class="empty-state" hidden>
+          <h3>Uncharted waters.</h3>
+          <p>
+            No destinations match this combination.<br />
+            Try a different curiosity.
+          </p>
+          <button class="button button-dark" data-action="reset">Show all destinations</button>
+        </div>
+      </section>
+
+      <section id="ocean" class="ocean-section" aria-labelledby="ocean-title">
+        <div class="ocean-inner wrap">
+          <div class="ocean-intro">
+            <h2 id="ocean-title" class="water-heading">
+              <span>Before you</span><br />
+              <span><em>slip beneath.</em></span>
+            </h2>
+            <p>
+              The sea writes a different story every day.<br />
+              Take a look at what’s happening at the surface.
+            </p>
+            <label class="ocean-picker">
+              <span>Forecast destination</span>
+              <select id="ocean-destination"></select>
+            </label>
+            <p class="forecast-caution">
+              Regional forecasts are a starting point. Confirm local conditions and dive
+              plans with a qualified local dive professional.
+            </p>
+          </div>
+          <div id="main-forecast" class="forecast-panel" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="journal-invitation" aria-labelledby="journal-title">
+        <figure class="journal-image reveal">
+          <img src="./assets/manta.jpg"
+            alt="The silhouette of a manta ray moving through open blue water"
+            loading="lazy" width="1200" height="800" />
+        </figure>
+        <div class="journal-copy reveal">
+          <h2 id="journal-title">Some places<br />become <em>a promise.</em></h2>
+          <p>
+            A reef you want to return to. An encounter you haven’t had yet. Keep a
+            collection of places for your next chapter.
+          </p>
+          <button class="text-button text-link" data-action="wishlist-open">
+            Open my dive wishlist
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap">
+      <div>
+        <a class="footer-brand" href="#">Below the Surface.</a>
+        <p>For the places worth protecting.</p>
+      </div>
+      <div class="footer-links">
+        <a class="text-link" href="./marine-life.html">Marine life atlas</a>
+        <button class="text-button" data-action="about-open">About the journal</button>
+        <button class="text-button" data-action="credits-open">Sources & film credits</button>
+      </div>
+    </footer>
+
+    <div id="compare-tray" class="compare-tray" hidden>
+      <div id="compare-chips"></div>
+      <div class="compare-tray-actions">
+        <button class="text-button" data-action="compare-clear">Clear</button>
+        <button id="tray-compare" class="button button-coral" data-action="compare-open">
+          Compare destinations
+        </button>
+      </div>
+    </div>
+
+    <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-title"></dialog>
+    <dialog id="wishlist-dialog" class="wishlist-dialog" aria-labelledby="wishlist-title"></dialog>
+    <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="comparison-title"></dialog>
+    <dialog id="info-dialog" class="info-dialog" aria-labelledby="info-title"></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <div class="sound-dock">
+      <button id="sound-toggle" class="sound-toggle" type="button" data-sound-toggle
+        aria-label="Turn sound on" aria-pressed="false" hidden>
+        <span class="sound-label">Enable sound</span>
+      </button>
+    </div>
+
+    <noscript>
+      <p class="no-script">
+        Please enable JavaScript to explore destinations, save a wishlist, compare
+        places, and load ocean forecasts. The background remains a still photograph
+        without JavaScript.
+      </p>
+    </noscript>
+  </body>
+</html>

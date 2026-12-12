@@ -1,0 +1,7 @@
+/*
+!/.gitignore
+!/.prettierrc.json
+!/.prettierignore
+!/package.json
+!/start-preview.command
+!/dist/
