@@ -52,7 +52,8 @@ export const species = [
       'I would wait for a side-on portrait without following or provoking the fish.',
     destinations: ['raja-ampat', 'komodo', 'palau'],
     source:
-      'https://australian.museum/learn/animals/fishes/blackspotted-pufferfish-arothron-nigropunctatus-bloch-schneider-1801/',
+      'https://australian.museum/learn/animals/fishes/' +
+      'blackspotted-pufferfish-arothron-nigropunctatus-bloch-schneider-1801/',
     sourceName: 'Australian Museum',
     photo: {
       id: 'blackspotted-puffer',
@@ -90,7 +91,8 @@ export const species = [
       'I would use the scale pattern as a composition from a respectful distance, leaving any nesting area alone.',
     destinations: ['raja-ampat', 'komodo', 'palau'],
     source:
-      'https://australian.museum/learn/animals/fishes/titan-triggerfish-balistoides-viridescens-bloch-schneider-1801/',
+      'https://australian.museum/learn/animals/fishes/' +
+      'titan-triggerfish-balistoides-viridescens-bloch-schneider-1801/',
     sourceName: 'Australian Museum',
     photo: {
       id: 'titan-triggerfish',
@@ -98,7 +100,8 @@ export const species = [
       imageTitle:
         'Titan_Triggerfish_imported_from_iNaturalist_photo_324702096_on_3_November_2024_(edit).jpg',
       source:
-        'https://commons.wikimedia.org/wiki/File:Titan_Triggerfish_imported_from_iNaturalist_photo_324702096_on_3_November_2024_(edit).jpg',
+        'https://commons.wikimedia.org/wiki/' +
+        'File:Titan_Triggerfish_imported_from_iNaturalist_photo_324702096_on_3_November_2024_(edit).jpg',
       original:
         'https://upload.wikimedia.org/wikipedia/commons/2/23/Titan_Triggerfish_imported' +
         '_from_iNaturalist_photo_324702096_on_3_November_2024_%28edit%29.jpg?utm_source' +
@@ -244,7 +247,8 @@ export const species = [
       'I would leave room around a passing group rather than swim into its path.',
     destinations: ['raja-ampat', 'komodo', 'palau'],
     source:
-      'https://australian.museum/learn/animals/fishes/bumphead-parrotfish-bolbometopon-muricatum-valenciennes-1840/',
+      'https://australian.museum/learn/animals/fishes/' +
+      'bumphead-parrotfish-bolbometopon-muricatum-valenciennes-1840/',
     sourceName: 'Australian Museum',
     photo: {
       id: 'bumphead-parrotfish',
@@ -280,7 +284,8 @@ export const species = [
       'markings make it an appealing subject for the patient observer, but finding ' +
       'one depends on the site.',
     photoTip:
-      'I would research the site with a local guide and compose patiently without moving rubble or disturbing shelter.',
+      'I would research the site with a local guide and compose patiently without ' +
+      'moving rubble or disturbing shelter.',
     destinations: ['raja-ampat', 'komodo'],
     source:
       'https://lkcnhm.nus.edu.sg/wp-content/uploads/sites/10/2022/05/NIS-2022-0054.pdf',
@@ -465,7 +470,8 @@ export const species = [
       'used loosely in travel descriptions. Sightings vary with season and ' +
       'conditions.',
     photoTip:
-      'I would research the season and leave generous space around the silhouette, following local guidance rather than chasing a depth.',
+      'I would research the season and leave generous space around the silhouette, ' +
+      'following local guidance rather than chasing a depth.',
     destinations: ['nusa-penida'],
     source:
       'https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1179467/full',

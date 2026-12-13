@@ -38,7 +38,8 @@ export const destinations = [
       'I would look out into the blue for the different scale of a manta silhouette.',
     prompt: 'What tiny detail would you want to remember from this reef?',
     planning:
-      'Conditions vary between sites and tides. Ask a local operator to match sites to your training and recent experience.',
+      'Conditions vary between sites and tides. Ask a local operator to match ' +
+      'sites to your training and recent experience.',
     source: 'https://www.padi.com/diving-in/raja-ampat/',
     sourceName: 'PADI · Raja Ampat',
     photoSource:
@@ -118,7 +119,8 @@ export const destinations = [
       'conditions allow.',
     prompt: 'If a manta passed overhead, what would you want to capture in a sentence?',
     planning:
-      'Currents and conditions can change substantially across the park. Daily site selection should be made with an experienced local dive team.',
+      'Currents and conditions can change substantially across the park. Daily ' +
+      'site selection should be made with an experienced local dive team.',
     source: 'https://www.padi.com/diving-in/komodo/',
     sourceName: 'PADI · Komodo',
     photoSource:
@@ -198,7 +200,8 @@ export const destinations = [
       'detailed frame.',
     prompt: 'Which colors would make it into your notes after a Cozumel dive?',
     planning:
-      'Many Cozumel dives are shaped by current. Work with a local operator to choose a route suited to the day and your experience.',
+      'Many Cozumel dives are shaped by current. Work with a local operator to ' +
+      'choose a route suited to the day and your experience.',
     source: 'https://www.padi.com/diving-in/cozumel/',
     sourceName: 'PADI · Cozumel',
     photoSource:
@@ -237,7 +240,8 @@ export const destinations = [
       'different role in the image.',
     prompt: 'Would your first Palau chapter begin with a reef or a wreck?',
     planning:
-      'Reef and wreck sites have different requirements. Ask a local dive professional to plan around current conditions, training, and experience.',
+      'Reef and wreck sites have different requirements. Ask a local dive ' +
+      'professional to plan around current conditions, training, and experience.',
     source: 'https://www.padi.com/diving-in/palau/',
     sourceName: 'PADI · Palau',
     photoSource:

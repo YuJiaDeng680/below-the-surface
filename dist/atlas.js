@@ -1,7 +1,7 @@
-import { species } from './species.js?v=0.5.1';
-import { destinations } from './destinations.js?v=0.5.1';
+import { species } from './species.js?v=0.6.0';
+import { destinations } from './destinations.js?v=0.6.0';
 
-export function initMarineAtlas({ root, onSelectSpecies }) {
+export function initMarineAtlas({ root, onSelectSpecies, favourites }) {
   const $ = (s) => root.querySelector(s);
   const esc = (value) =>
     String(value).replace(
@@ -16,6 +16,37 @@ export function initMarineAtlas({ root, onSelectSpecies }) {
     expanded = false;
   const external = (url, label) =>
     `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+
+  function likeButton(fish) {
+    const liked = favourites.has(fish.id);
+    const action = liked ? 'Unlike' : 'Like';
+
+    return `
+      <button class="species-like" type="button" data-like-species="${fish.id}"
+        aria-pressed="${liked}" aria-controls="pixel-reef"
+        aria-label="${action} ${esc(fish.name)}">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V4h2Z" />
+        </svg>
+        <span>${liked ? 'Liked' : 'Like'}</span>
+      </button>`;
+  }
+
+  function syncLikes() {
+    for (const button of root.querySelectorAll('[data-like-species]')) {
+      const id = button.dataset.likeSpecies;
+      const fish = species.find((item) => item.id === id);
+      const liked = favourites.has(id);
+      const action = liked ? 'Unlike' : 'Like';
+
+      button.setAttribute('aria-pressed', String(liked));
+      button.setAttribute('aria-label', `${action} ${fish.name}`);
+      button.querySelector('span').textContent = liked ? 'Liked' : 'Like';
+    }
+  }
+
+  favourites.subscribe(syncLikes);
+
   function render() {
     const search = query.trim().toLowerCase();
     const found = species.filter(
@@ -37,6 +68,7 @@ export function initMarineAtlas({ root, onSelectSpecies }) {
           aria-label="${esc(s.name)}">
           <div class="species-turner">
             <div class="species-face species-front">
+              ${likeButton(s)}
               <a class="species-photo-link" href="${link(s)}"
                 data-select-species="${s.id}"
                 aria-label="Find possible dive destinations for ${esc(s.name)}">
@@ -68,6 +100,7 @@ export function initMarineAtlas({ root, onSelectSpecies }) {
             </div>
             <div id="details-${s.id}" class="species-face species-back"
               aria-hidden="true" inert>
+              ${likeButton(s)}
               <div class="species-back-title">
                 <h3>${esc(s.name)}</h3>
                 <p class="species-latin"><i>${esc(s.scientific)}</i></p>
@@ -107,8 +140,11 @@ export function initMarineAtlas({ root, onSelectSpecies }) {
         </article>`;
       })
       .join('');
-    $('#atlas-count').textContent =
-      `${visible.length === found.length ? found.length : visible.length + ' of ' + found.length} species to look for`;
+    const count = visible.length === found.length
+      ? found.length
+      : `${visible.length} of ${found.length}`;
+
+    $('#atlas-count').textContent = `${count} species to look for`;
     $('#atlas-more').hidden = found.length <= 6;
     $('#atlas-more').textContent = expanded
       ? 'Show fewer species'
@@ -141,6 +177,12 @@ export function initMarineAtlas({ root, onSelectSpecies }) {
     $('#atlas-search').focus({ preventScroll: true });
   }
   root.addEventListener('click', (e) => {
+    const likeButton = e.target.closest('[data-like-species]');
+    if (likeButton) {
+      favourites.toggle(likeButton.dataset.likeSpecies);
+      return;
+    }
+
     const choice = e.target.closest('[data-select-species]');
     if (choice && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();

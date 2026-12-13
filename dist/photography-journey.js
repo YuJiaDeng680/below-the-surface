@@ -14,7 +14,8 @@ const scenes = {
     approach:
       'Colour, textures and small subjects. Watch from a respectful distance and let the scene unfold.',
     light:
-      'Shallow water can offer more ambient light. Water clarity, time of day and camera lighting still change the colours you capture.',
+      'Shallow water can offer more ambient light. Water clarity, time of day and ' +
+      'camera lighting still change the colours you capture.',
     context:
       '15 m is my creative chapter boundary. Reefs extend deeper, and diversity varies by place and habitat.',
     discover: 'Explore reef photography',
@@ -227,7 +228,8 @@ export function initPhotographyJourney({
     if (!scenes[mode]) return;
     clear();
     if (!enabled || motion.matches || document.hidden) {
-      status.textContent = `${mode === 'reef' ? 'Sunlit reef' : 'Blue-water scene'} selected. Wildlife shown without motion.`;
+      const scene = mode === 'reef' ? 'Sunlit reef' : 'Blue-water scene';
+      status.textContent = `${scene} selected. Wildlife shown without motion.`;
       return;
     }
     layer.hidden = false;

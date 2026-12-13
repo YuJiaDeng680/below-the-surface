@@ -1,9 +1,10 @@
-import { initMarineAtlas } from './atlas.js?v=0.5.1';
-import { species } from './species.js?v=0.5.1';
-import { destinations, interests } from './destinations.js?v=0.5.1';
+import { initPixelAquarium } from './pixel-aquarium.js?v=0.6.0';
+import { initMarineAtlas } from './atlas.js?v=0.6.0';
+import { species } from './species.js?v=0.6.0';
+import { destinations, interests } from './destinations.js?v=0.6.0';
 import { initDiverCursor } from './cursor-diver.js';
 import { initOceanAudio } from './ocean-audio.js';
-import { initPhotographyJourney } from './photography-journey.js?v=0.5.1';
+import { initPhotographyJourney } from './photography-journey.js?v=0.6.0';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -384,7 +385,12 @@ let lastDialogFocus;
 function openDialog(id) {
   if (!$$('dialog[open]').length) lastDialogFocus = document.activeElement;
   $$('dialog[open]').forEach((dialog) => dialog.close());
-  $(id).showModal();
+
+  const dialog = $(id);
+  const heading = dialog.querySelector('h2');
+  if (heading?.id) dialog.setAttribute('aria-labelledby', heading.id);
+
+  dialog.showModal();
   oceanAudio.syncControls();
 }
 $$('dialog').forEach((dialog) => {
@@ -532,13 +538,14 @@ ${esc(journal[d.id].note)}</textarea>
 }
 function renderWishlist() {
   const items = destinations.filter((d) => journal[d.id]);
+  const placeLabel = items.length === 1 ? 'place' : 'places';
   $('#wishlist-dialog').innerHTML = `<div class="dialog-header">
       <div>
         <h2 id="wishlist-title">A collection of “one day.”</h2>
         <p>
           ${
             items.length
-              ? `${items.length} ${items.length === 1 ? 'place' : 'places'} you’re dreaming about. Make each entry your own.`
+              ? `${items.length} ${placeLabel} on your wishlist.`
               : 'Every adventure begins with a place you can’t stop thinking about.'
           }
         </p>
@@ -751,8 +758,11 @@ async function renderForecast(targetId, d, refresh = false) {
   forecastRequests.get(targetId)?.abort();
   const controller = new AbortController();
   forecastRequests.set(targetId, controller);
-  target.innerHTML =
-    '<div class="forecast-loading"><span class="loader" aria-hidden="true"></span><span>Listening to the ocean…</span></div>';
+  target.innerHTML = `
+    <div class="forecast-loading">
+      <span class="loader" aria-hidden="true"></span>
+      <span>Listening to the ocean…</span>
+    </div>`;
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     let entry = forecastCache.get(d.id);
@@ -899,7 +909,7 @@ function showInfo(type) {
       </p>
       <p>
         Follow an interest, collect a few possibilities, and compare the experiences
-        that draw you in. Save your favorites and write a note to your future self.
+        that draw you in. Save your favourites and write a note for your next dive.
       </p>
       <h3>A little care goes a long way.</h3>
       <p>
@@ -913,8 +923,7 @@ function showInfo(type) {
         Open-Meteo Marine API and represent regional surface forecasts.
       </p>
       <p>
-        This is the first working edition of a student final project. Wishlist entries
-        and notes are stored only in this browser; no account or email is needed.
+        Your wishlist, notes and pixel reef are saved in this browser.
       </p>`;
   } else {
     title = 'From the underwater archive.';
@@ -928,8 +937,8 @@ function showInfo(type) {
         <a
           href="https://unsplash.com/license"
           target="_blank"
-          rel="noopener noreferrer">Unsplash</a>, downloaded for this project. Some photographs were taken at other locations
-        and are used as illustrative images.
+          rel="noopener noreferrer">Unsplash</a>.
+        Some photographs illustrate similar habitats in other locations.
       </p>
       <ul class="credits-list">
         ${destinations
@@ -1117,8 +1126,10 @@ document.addEventListener('input', (event) => {
   journal[textarea.dataset.note].note = textarea.value.slice(0, 3000);
   const saved = persist();
   const status = textarea.parentElement.querySelector('.note-status');
-  if (status)
-    status.textContent = `${saved ? 'Saved in this browser' : 'Stored for this visit only'} · ${textarea.value.length}/3000`;
+  if (status) {
+    const message = saved ? 'Saved in this browser' : 'Stored for this visit only';
+    status.textContent = `${message} · ${textarea.value.length}/3000`;
+  }
 });
 document.addEventListener('keydown', (event) => {
   if (!event.target.matches('.profile-tab')) return;
@@ -1256,10 +1267,26 @@ if ('IntersectionObserver' in window) {
 
 initDiverCursor();
 const oceanAudio = initOceanAudio({ announce: toast });
+const pixelAquarium = initPixelAquarium({
+  root: $('#pixel-reef'),
+  announce: toast,
+});
+
 const marineAtlas = initMarineAtlas({
   root: $('#marine-life'),
   onSelectSpecies: chooseSpecies,
+  favourites: pixelAquarium,
 });
+
+$('#pixel-roster').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-find-fish]');
+  if (!button) return;
+
+  const id = button.dataset.findFish;
+  marineAtlas.reveal(id);
+  history.pushState(null, '', `#fish-${id}`);
+});
+
 const photoJourney = initPhotographyJourney({
   onSceneChange(mode) {
     marineAtlas.setChapter(mode);
