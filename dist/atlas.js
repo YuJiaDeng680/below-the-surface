@@ -1,19 +1,14 @@
-import { species } from './species.js?v=0.6.0';
-import { destinations } from './destinations.js?v=0.6.0';
+import { esc } from './ui.js';
+import { species } from './species.js?v=1.0.0';
+import { destinations } from './destinations.js?v=1.0.0';
 
 export function initMarineAtlas({ root, onSelectSpecies, favourites }) {
   const $ = (s) => root.querySelector(s);
-  const esc = (value) =>
-    String(value).replace(
-      /[&<>"']/g,
-      (c) =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
   const link = (fish) => `./index.html?species=${encodeURIComponent(fish.id)}#explore`;
-  let chapter = 'all',
-    query = '',
-    destinationId = null,
-    expanded = false;
+  let chapter = 'all';
+  let query = '';
+  let destinationId = null;
+  let expanded = false;
   const external = (url, label) =>
     `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 
@@ -33,6 +28,20 @@ export function initMarineAtlas({ root, onSelectSpecies, favourites }) {
   }
 
   function syncLikes() {
+    if (chapter === 'liked') {
+      const grid = $('#species-grid');
+      const active = document.activeElement.closest('.species-card');
+      const position = [...grid.children].indexOf(active);
+      render();
+
+      if (position >= 0) {
+        const next = grid.children[position] || grid.lastElementChild;
+        const button = next?.querySelector('.species-like') || $('#atlas-empty button');
+        button.focus({ preventScroll: true });
+      }
+      return;
+    }
+
     for (const button of root.querySelectorAll('[data-like-species]')) {
       const id = button.dataset.likeSpecies;
       const fish = species.find((item) => item.id === id);
@@ -47,17 +56,22 @@ export function initMarineAtlas({ root, onSelectSpecies, favourites }) {
 
   favourites.subscribe(syncLikes);
 
+  function matchesFilters(fish, search) {
+    if (destinationId && !fish.destinations.includes(destinationId)) return false;
+
+    if (chapter === 'liked') {
+      if (!favourites.has(fish.id)) return false;
+    } else if (chapter !== 'all' && chapter !== fish.chapter) {
+      return false;
+    }
+
+    const fields = [fish.name, fish.scientific, fish.intro, fish.habitat, fish.detail];
+    return !search || fields.join(' ').toLowerCase().includes(search);
+  }
+
   function render() {
     const search = query.trim().toLowerCase();
-    const found = species.filter(
-      (s) =>
-        (chapter === 'all' || s.chapter === chapter) &&
-        (!destinationId || s.destinations.includes(destinationId)) &&
-        (!search ||
-          `${s.name} ${s.scientific} ${s.intro} ${s.habitat} ${s.detail}`
-            .toLowerCase()
-            .includes(search)),
-    );
+    const found = species.filter((fish) => matchesFilters(fish, search));
     const visible = expanded ? found : found.slice(0, 6);
     $('#species-grid').innerHTML = visible
       .map((s, i) => {
@@ -126,7 +140,7 @@ export function initMarineAtlas({ root, onSelectSpecies, favourites }) {
                 Explore possible destinations
               </a>
               <p class="species-source">
-                Field notes: ${external(s.source, s.sourceName)}.<br />Photo:
+                Field notes: ${external(s.source, s.sourceName)}.<br>Photo:
                 ${external(s.photo.source, s.photo.author)} ·
                 ${external(s.photo.licenseUrl, s.photo.license)}.
                 ${esc(s.photo.context)}
@@ -159,7 +173,15 @@ export function initMarineAtlas({ root, onSelectSpecies, favourites }) {
             Browse all destinations’ wildlife
           </button>`
       : '';
-    $('#atlas-empty').hidden = found.length > 0;
+    const empty = $('#atlas-empty');
+    empty.hidden = found.length > 0;
+    if (!found.length) {
+      const noLikes = chapter === 'liked' && !species.some((fish) => favourites.has(fish.id));
+      empty.querySelector('h3').textContent = noLikes ? 'No favourites yet.' : 'No fish in this frame.';
+      empty.querySelector('p').textContent = noLikes
+        ? 'Like a fish to save its photo here and add it to your pixel reef.'
+        : 'Try a different search or clear the filters to see every fish.';
+    }
     $('#atlas-reset').hidden = chapter === 'all' && !search && !destinationId;
     root
       .querySelectorAll('[data-chapter]')
@@ -167,13 +189,17 @@ export function initMarineAtlas({ root, onSelectSpecies, favourites }) {
         b.setAttribute('aria-pressed', String(b.dataset.chapter === chapter)),
       );
   }
-  function reset() {
-    chapter = 'all';
+  function showChapter(mode, place = null, showAll = false) {
+    chapter = mode;
     query = '';
-    destinationId = null;
-    expanded = false;
+    destinationId = place;
+    expanded = showAll;
     $('#atlas-search').value = '';
     render();
+  }
+
+  function reset() {
+    showChapter('all');
     $('#atlas-search').focus({ preventScroll: true });
   }
   root.addEventListener('click', (e) => {
@@ -253,31 +279,16 @@ export function initMarineAtlas({ root, onSelectSpecies, favourites }) {
   }
   return {
     setChapter(mode, { scroll = false } = {}) {
-      chapter = mode;
-      query = '';
-      destinationId = null;
-      expanded = false;
-      $('#atlas-search').value = '';
-      render();
+      showChapter(mode);
       if (scroll) focusSection();
     },
     showDestination(id) {
-      destinationId = id;
-      chapter = 'all';
-      query = '';
-      expanded = false;
-      $('#atlas-search').value = '';
-      render();
+      showChapter('all', id);
       focusSection();
     },
     reveal(id) {
       if (!species.some((s) => s.id === id)) return;
-      chapter = 'all';
-      query = '';
-      destinationId = null;
-      expanded = true;
-      $('#atlas-search').value = '';
-      render();
+      showChapter('all', null, true);
       const card = root.querySelector(`#fish-${id}`);
       card.scrollIntoView({
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches

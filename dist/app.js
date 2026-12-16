@@ -1,45 +1,22 @@
-import { initPixelAquarium } from './pixel-aquarium.js?v=0.6.0';
-import { initMarineAtlas } from './atlas.js?v=0.6.0';
-import { species } from './species.js?v=0.6.0';
-import { destinations, interests } from './destinations.js?v=0.6.0';
-import { initDiverCursor } from './cursor-diver.js';
+import { esc, icon } from './ui.js';
+import { initPhotoMatches, subjectsAt } from './photo-matches.js?v=1.0.0';
+import { renderForecast, selectForecastDay } from './forecast.js?v=1.0.0';
+import { initPixelAquarium } from './pixel-aquarium.js?v=1.0.0';
+import { initMarineAtlas } from './atlas.js?v=1.0.0';
+import { species } from './species.js?v=1.0.0';
+import { destinations, interests } from './destinations.js?v=1.0.0';
+import { initDiverCursor } from './cursor-diver.js?v=1.0.0';
 import { initOceanAudio } from './ocean-audio.js';
-import { initPhotographyJourney } from './photography-journey.js?v=0.6.0';
+import { initPhotographyJourney } from './photography-journey.js?v=1.0.0';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const esc = (value) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (ch) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-  );
 const byId = (id) => destinations.find((d) => d.id === id);
-const iconPaths = {
-  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
-  coral:
-    '<path d="M12 21V8m0 8-5-5V6m5 7 5-5V3M7 11H3V7m14 1h4V5M12 8 9 5V2m3 16 7-3v-4"/>',
-  ship: '<path d="m3 14 9-4 9 4-3 6H6zM8 12V6h8v6M12 6V3M2 22q2-2 4 0t4 0 4 0 4 0 4 0"/>',
-  fish: '<path d="M18 12q-6-11-15 0 9 11 15 0Zm0 0 4-5v10zM8 10h.1M10 6l3-3 3 5"/>',
-  camera:
-    '<rect x="2" y="6" width="20" height="15" rx="2"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/>',
-  bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
-  close: '<path d="m6 6 12 12M6 18 18 6"/>',
-  wave: '<path d="M2 8q3-4 6 0t6 0 6 0M2 14q3-4 6 0t6 0 6 0M2 20q3-4 6 0t6 0 6 0"/>',
-  temp: '<path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0Z"/><path d="M12 7v10"/><circle cx="12" cy="18" r="1"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
-  refresh:
-    '<path d="M20 7v5h-5M4 17v-5h5M19 11a7 7 0 0 0-12-6L4 8m16 8-3 3a7 7 0 0 1-12-6"/>',
-};
-const icon = (name) =>
-  `<svg
-    viewBox="0 0 24 24"
-    aria-hidden="true">
-    ${iconPaths[name] || iconPaths.compass}
-  </svg>`;
+
 const closeButton = () =>
   `<div class="dialog-tools">
-    ${oceanAudio.controlMarkup()}<button
+    ${oceanAudio.controlMarkup()}
+    <button
       class="icon-button"
       data-action="close"
       aria-label="Close dialog"
@@ -47,8 +24,10 @@ const closeButton = () =>
       ${icon('close')}
     </button>
   </div>`;
+
 const STORAGE_KEY = 'below-the-surface-journal-v1';
 let storageAvailable = true;
+
 function readJournal() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -72,7 +51,9 @@ function readJournal() {
     return {};
   }
 }
+
 let journal = readJournal();
+
 const state = {
   interest: 'all',
   query: '',
@@ -85,13 +66,16 @@ const state = {
   profile: null,
   profileTab: 'overview',
 };
+
 let toastTimer;
+
 function toast(message) {
   $('#toast').textContent = message;
   $('#toast').classList.add('visible');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 3200);
 }
+
 function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(journal));
@@ -103,6 +87,7 @@ function persist() {
     return false;
   }
 }
+
 function tags(d) {
   return d.tags
     .map(
@@ -111,6 +96,7 @@ function tags(d) {
     )
     .join('');
 }
+
 function saveButton(d, full = false) {
   const saved = Boolean(journal[d.id]);
   return `<button
@@ -126,6 +112,7 @@ function saveButton(d, full = false) {
     ${icon('bookmark')}${full ? (saved ? 'Saved to wishlist' : 'Save to wishlist') : ''}
   </button>`;
 }
+
 function renderFilters() {
   $('#interests').innerHTML = interests
     .map(
@@ -140,25 +127,36 @@ function renderFilters() {
     )
     .join('');
 }
+
+function matchesSearch(place, query) {
+  if (!query) return true;
+
+  const tags = interests.filter((tag) => place.tags.includes(tag.id));
+  const wildlife = species.filter((fish) => fish.destinations.includes(place.id));
+  const fields = [
+    place.name, place.country, place.region, place.water, place.line,
+    place.signature, place.habitat, place.style, place.lens,
+    ...tags.map((tag) => tag.label),
+    ...wildlife.flatMap((fish) => [fish.name, fish.scientific]),
+  ];
+  return fields.some((field) => field.toLowerCase().includes(query));
+}
+
 function renderDestinations() {
   const query = state.query.toLowerCase().trim();
-  const fish = species.find((s) => s.id === state.species);
-  const filtered = destinations.filter(
-    (d) =>
-      (!fish || fish.destinations.includes(d.id)) &&
-      (state.interest === 'all' || d.tags.includes(state.interest)) &&
-      (state.region === 'all' || d.region === state.region) &&
-      (!query ||
-        `${d.name} ${d.country} ${d.region} ${d.line} ${d.signature} ${d.habitat} ${d.style} ${d.tags
-          .map((t) => interests.find((i) => i.id === t).label)
-          .join(' ')}`
-          .toLowerCase()
-          .includes(query)),
-  );
-  if (state.sort !== 'journal')
-    filtered.sort(
-      (a, b) => a.name.localeCompare(b.name) * (state.sort === 'az' ? 1 : -1),
-    );
+  const fish = species.find((item) => item.id === state.species);
+  const filtered = destinations.filter((place) => {
+    if (fish && !fish.destinations.includes(place.id)) return false;
+    if (state.interest !== 'all' && !place.tags.includes(state.interest)) return false;
+    if (state.region !== 'all' && place.region !== state.region) return false;
+    return matchesSearch(place, query);
+  });
+
+  if (state.sort !== 'journal') {
+    const direction = state.sort === 'az' ? 1 : -1;
+    filtered.sort((a, b) => direction * a.name.localeCompare(b.name));
+  }
+
   $('#destination-grid').innerHTML = filtered
     .map(
       (d) =>
@@ -167,7 +165,7 @@ function renderDestinations() {
             <button data-action="profile" data-id="${d.id}"
               aria-label="Explore ${esc(d.name)}">
               <img src="./assets/${d.image}" alt="${esc(d.imageAlt)}"
-                width="800" height="540" loading="lazy" />
+                width="800" height="540" loading="lazy">
             </button>
             ${saveButton(d)}
           </div>
@@ -188,7 +186,7 @@ function renderDestinations() {
             <label class="compare-select">
               <input type="checkbox" data-compare="${d.id}"
                 ${state.compare.includes(d.id) ? 'checked' : ''}
-                aria-label="Compare ${esc(d.name)}" />
+                aria-label="Compare ${esc(d.name)}">
               Compare
             </label>
           </div>
@@ -223,11 +221,13 @@ function renderDestinations() {
     : '';
   $('#wishlist-count').textContent = Object.keys(journal).length;
 }
+
 function clearSpeciesURL() {
   const url = new URL(location.href);
   url.searchParams.delete('species');
   history.replaceState(null, '', url);
 }
+
 function chooseSpecies(id) {
   const fish = species.find((s) => s.id === id);
   if (!fish) return;
@@ -254,24 +254,27 @@ function chooseSpecies(id) {
   });
   $('#explore-title').focus({ preventScroll: true });
 }
+
 function destinationLife(d) {
   const matches = species.filter((s) => s.destinations.includes(d.id));
   if (!matches.length) return '';
+  const picks = subjectsAt(d, pixelAquarium);
+  const featured = picks.length ? picks : matches.slice(0, 3);
+  const heading = picks.length ? 'From my pixel reef' : 'Marine life to look for';
   return `<section class="profile-life"
     aria-label="Marine life to research around ${esc(d.name)}">
-    <h3 class="profile-detail-heading">A face to follow.</h3>
+    <h3 class="profile-detail-heading">${heading}</h3>
     <p>
       Regional habitat matches to research around ${esc(d.name)}. Sightings vary by site
       and season.
     </p>
     <div class="profile-life-grid">
-      ${matches
-        .slice(0, 3)
+      ${featured
         .map(
           (s) =>
             `<button type="button" data-action="species-reveal" data-id="${s.id}">
               <img src="./assets/species/${s.photo.file}" alt=""
-                width="240" height="160" loading="lazy" />
+                width="240" height="160" loading="lazy">
               <span>${esc(s.name)}</span>
             </button>`,
         )
@@ -282,6 +285,7 @@ function destinationLife(d) {
     </button>
   </section>`;
 }
+
 function goToAtlas(id, kind = 'species') {
   lastDialogFocus = null;
   $$('dialog[open]').forEach((dialog) => dialog.close());
@@ -293,6 +297,7 @@ function goToAtlas(id, kind = 'species') {
     history.pushState(null, '', url);
   });
 }
+
 function resetFilters() {
   Object.assign(state, {
     interest: 'all',
@@ -309,6 +314,7 @@ function resetFilters() {
   renderDestinations();
   $('#search').focus({ preventScroll: true });
 }
+
 function updateSavedButtons() {
   $$('[data-action="save"]').forEach((button) => {
     const d = byId(button.dataset.id),
@@ -324,6 +330,7 @@ function updateSavedButtons() {
   });
   $('#wishlist-count').textContent = Object.keys(journal).length;
 }
+
 function toggleSave(id) {
   const d = byId(id);
   if (!d) return;
@@ -340,6 +347,7 @@ function toggleSave(id) {
   if ($('#profile-dialog').open && state.profile === id && state.profileTab === 'notes')
     renderProfileTab();
 }
+
 function changeCompare(id, checked) {
   if (!byId(id)) return;
   if (checked && !state.compare.includes(id)) {
@@ -360,6 +368,7 @@ function changeCompare(id, checked) {
     b.setAttribute('aria-pressed', String(active));
   });
 }
+
 function renderCompareTray() {
   const count = state.compare.length;
   $('#compare-tray').hidden = count === 0;
@@ -368,7 +377,7 @@ function renderCompareTray() {
     .map((id) => {
       const d = byId(id);
       return `<div class="compare-chip">
-        <img src="./assets/${d.image}" alt="" />
+        <img src="./assets/${d.image}" alt="">
         <span>${esc(d.name)}</span>
         <button data-action="compare-remove" data-id="${id}"
           aria-label="Remove ${esc(d.name)} from comparison">
@@ -381,7 +390,9 @@ function renderCompareTray() {
     count < 2 ? 'Choose one more place' : `Compare ${count} destinations`;
   $('#tray-compare').disabled = count < 2;
 }
+
 let lastDialogFocus;
+
 function openDialog(id) {
   if (!$$('dialog[open]').length) lastDialogFocus = document.activeElement;
   $$('dialog[open]').forEach((dialog) => dialog.close());
@@ -411,13 +422,14 @@ $$('dialog').forEach((dialog) => {
       lastDialogFocus.focus({ preventScroll: true });
   });
 });
+
 function openProfile(id) {
   const d = byId(id);
   if (!d) return;
   state.profile = id;
   state.profileTab = 'overview';
   $('#profile-dialog').innerHTML = `<div class="profile-cover">
-      <img src="./assets/${d.image}" alt="${esc(d.imageAlt)}" />
+      <img src="./assets/${d.image}" alt="${esc(d.imageAlt)}">
       <span class="profile-coordinates">${d.coordinates} · Regional reference</span>
       ${closeButton()}
     </div>
@@ -458,6 +470,7 @@ function openProfile(id) {
   openDialog('#profile-dialog');
   $('#profile-dialog').scrollTop = 0;
 }
+
 function renderProfileTab() {
   const d = byId(state.profile);
   if (!d) return;
@@ -503,7 +516,7 @@ function renderProfileTab() {
         Read more:
         <a href="${d.source}" target="_blank" rel="noopener noreferrer">
           ${d.sourceName}
-        </a>. Wildlife sightings vary.<br />
+        </a>. Wildlife sightings vary.<br>
         Photography is illustrative of the experience
         and may have been taken elsewhere.
       </p>`;
@@ -536,6 +549,7 @@ ${esc(journal[d.id].note)}</textarea>
         </p>`;
   }
 }
+
 function renderWishlist() {
   const items = destinations.filter((d) => journal[d.id]);
   const placeLabel = items.length === 1 ? 'place' : 'places';
@@ -560,7 +574,7 @@ function renderWishlist() {
                 .map(
                   (d) =>
                     `<article class="wishlist-item">
-                      <img src="./assets/${d.image}" alt="${esc(d.imageAlt)}" />
+                      <img src="./assets/${d.image}" alt="${esc(d.imageAlt)}">
                       <div>
                         <div class="wishlist-item-top">
                           <div>
@@ -596,8 +610,8 @@ ${esc(journal[d.id].note)}</textarea>
             </div>
             <div class="wishlist-bottom">
               <p>
-                Your wishlist stays in this browser on this device. Export a copy to
-                keep your notes outside the journal.
+                Your wishlist stays in this browser. Export your notes and the fish
+                from your pixel reef that you could photograph at each place.
               </p>
               <button
                 class="button button-dark"
@@ -611,7 +625,7 @@ ${esc(journal[d.id].note)}</textarea>
               aria-hidden="true">✳</span>
             <h3>Your next chapter is unwritten.</h3>
             <p>
-              Tap the bookmark on any destination to save it here.<br />No account
+              Tap the bookmark on any destination to save it here.<br>No account
               needed. Just a little curiosity.
             </p>
             <button
@@ -623,6 +637,7 @@ ${esc(journal[d.id].note)}</textarea>
       }
     </div>`;
 }
+
 function openComparison() {
   if (state.compare.length < 2) {
     toast('Select the Compare boxes on at least two destinations.');
@@ -664,7 +679,7 @@ function openComparison() {
                     `<th scope="col">
                       <img
                         src="./assets/${d.image}"
-                        alt=""/>
+                        alt="">
                       <h3>${esc(d.name)}</h3>
                       <p class="card-location">${esc(d.country)}</p>
                     </th>`,
@@ -708,18 +723,33 @@ function openComparison() {
     </div>`;
   openDialog('#compare-dialog');
 }
+
+function journalEntry(place) {
+  const lines = [
+    `${place.name.toUpperCase()} · ${place.country}`,
+    place.lens,
+    '',
+    'MY NOTES',
+    journal[place.id].note || '(No notes yet.)',
+  ];
+
+  const subjects = subjectsAt(place, pixelAquarium);
+  if (subjects.length) {
+    lines.push('', 'POSSIBLE PHOTO SUBJECTS');
+    for (const fish of subjects) {
+      lines.push(`• ${fish.name} — ${fish.photoTip}`);
+    }
+  }
+
+  lines.push('', `Destination source: ${place.source}`, '');
+  return lines.join('\n');
+}
+
 function exportJournal() {
-  const text =
-    `BELOW THE SURFACE\nMy dive wishlist · Exported ${new Date().toLocaleDateString('en-US')}\n\n` +
-    destinations
-      .filter((d) => journal[d.id])
-      .map(
-        (d) =>
-          `${d.name.toUpperCase()} · ${d.country}\n${d.line}\n\nMY NOTES\n${
-            journal[d.id].note || '(A chapter still to be written.)'
-          }\n\nDestination source: ${d.source}\n`,
-      )
-      .join('\n' + '—'.repeat(45) + '\n\n');
+  const entries = destinations.filter((place) => journal[place.id]).map(journalEntry);
+  const date = new Date().toLocaleDateString('en-US');
+  const text = `BELOW THE SURFACE\nMy dive wishlist · Exported ${date}\n\n` +
+    entries.join('\n' + '—'.repeat(45) + '\n\n');
   const url = URL.createObjectURL(
     new Blob([text], { type: 'text/plain;charset=utf-8' }),
   );
@@ -731,194 +761,28 @@ function exportJournal() {
   toast('Your journal has been exported.');
 }
 
-const forecastCache = new Map();
-const forecastRequests = new Map();
-function marineURL(d) {
-  const url = new URL('https://marine-api.open-meteo.com/v1/marine');
-  url.search = new URLSearchParams({
-    latitude: d.lat,
-    longitude: d.lon,
-    current: 'wave_height,wave_period,sea_surface_temperature',
-    daily: 'wave_height_max',
-    forecast_days: '5',
-    timezone: 'auto',
-    cell_selection: 'sea',
-  });
-  return url;
-}
-const formatValue = (value, digits = 1) =>
-  typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : '—';
-const dayLabel = (date, options = { weekday: 'short' }) =>
-  new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(
-    new Date(`${date}T12:00:00Z`),
-  );
-async function renderForecast(targetId, d, refresh = false) {
-  const target = document.getElementById(targetId);
-  if (!target) return;
-  forecastRequests.get(targetId)?.abort();
-  const controller = new AbortController();
-  forecastRequests.set(targetId, controller);
-  target.innerHTML = `
-    <div class="forecast-loading">
-      <span class="loader" aria-hidden="true"></span>
-      <span>Listening to the ocean…</span>
-    </div>`;
-  const timeout = setTimeout(() => controller.abort(), 12000);
-  try {
-    let entry = forecastCache.get(d.id);
-    if (refresh || !entry || Date.now() - entry.fetched > 20 * 60 * 1000) {
-      const response = await fetch(marineURL(d), { signal: controller.signal });
-      if (!response.ok) throw new Error('Forecast request failed');
-      const data = await response.json();
-      if (
-        data.error ||
-        !data.current ||
-        !data.daily?.time?.length ||
-        !Array.isArray(data.daily.wave_height_max)
-      )
-        throw new Error('Forecast data incomplete');
-      entry = { data, fetched: Date.now() };
-      forecastCache.set(d.id, entry);
-    }
-    if (forecastRequests.get(targetId) !== controller || !target.isConnected) return;
-    const data = entry.data,
-      c = data.current;
-    const units = data.current_units || {};
-    target.innerHTML = `<div class="forecast-head">
-        <div><h3>${esc(d.name)}</h3></div>
-        <button
-          class="icon-button"
-          data-action="forecast-refresh"
-          data-target="${targetId}"
-          data-id="${d.id}"
-          aria-label="Refresh ${esc(d.name)} ocean forecast">
-          ${icon('refresh')}
-        </button>
-      </div>
-      <p class="forecast-status">
-        ${esc(c.time.replace('T', ' · '))}
-        ${esc(data.timezone_abbreviation || data.timezone)}<br />Regional model forecast
-        · ${formatValue(data.latitude, 2)}°, ${formatValue(data.longitude, 2)}°
-      </p>
-      <div class="forecast-metrics">
-        <div class="forecast-metric">
-          ${icon('temp')}
-          <span class="forecast-value">
-            ${formatValue(c.sea_surface_temperature)}
-            <small>${esc(units.sea_surface_temperature || '°C')}</small>
-          </span>
-          <span class="metric-label">Surface temperature</span>
-        </div>
-        <div class="forecast-metric">
-          ${icon('wave')}
-          <span class="forecast-value">
-            ${formatValue(c.wave_height)}<small>${esc(units.wave_height || 'm')}</small>
-          </span>
-          <span class="metric-label">Wave height</span>
-        </div>
-        <div class="forecast-metric">
-          ${icon('clock')}
-          <span class="forecast-value">
-            ${formatValue(c.wave_period)}<small>${esc(units.wave_period || 's')}</small>
-          </span>
-          <span class="metric-label">Wave period</span>
-        </div>
-      </div>
-      <p class="forecast-daily-label">Five-day forecast · Maximum wave height</p>
-      <div
-        class="forecast-days"
-        role="group"
-        aria-label="Daily maximum wave forecast">
-        ${data.daily.time
-          .slice(0, 5)
-          .map(
-            (date, i) =>
-              `<button
-                class="forecast-day"
-                data-action="forecast-day"
-                data-date="${date}"
-                data-value="${formatValue(data.daily.wave_height_max[i])}"
-                aria-pressed="${i === 0}"
-                aria-label="${dayLabel(date, {
-                  weekday: 'long',
-                  month: 'short',
-                  day: 'numeric',
-                })}: maximum wave height ${formatValue(
-                  data.daily.wave_height_max[i],
-                )} metres">
-                <b>${i === 0 ? 'Today' : dayLabel(date)}</b>
-                ${icon('wave')}
-                <span>${formatValue(data.daily.wave_height_max[i])} m</span>
-              </button>`,
-          )
-          .join('')}
-      </div>
-      <p class="forecast-day-note">
-        ${dayLabel(data.daily.time[0], { month: 'short', day: 'numeric' })}: daily
-        maximum ${formatValue(data.daily.wave_height_max[0])} m · not a dive safety
-        rating.
-      </p>
-      <p class="forecast-attribution">
-        Forecast:
-        <a
-          href="https://open-meteo.com/"
-          target="_blank"
-          rel="noopener noreferrer">Open-Meteo</a>
-        ·
-        <a
-          href="https://open-meteo.com/en/docs/marine-weather-api#license"
-          target="_blank"
-          rel="noopener noreferrer">Model providers & licences</a>
-        · Regional surface data; not an on-site report.
-      </p>`;
-  } catch (error) {
-    if (forecastRequests.get(targetId) !== controller || !target.isConnected) return;
-    target.innerHTML = `<div class="forecast-error">
-      ${icon('wave')}
-      <h3>The ocean is out of reach.</h3>
-      <p>
-        We couldn’t load this forecast right now.<br />Check your connection or try
-        again in a moment.
-      </p>
-      <button
-        class="button button-dark"
-        data-action="forecast-refresh"
-        data-target="${targetId}"
-        data-id="${d.id}">
-        Try again
-      </button>
-      <p class="source-note">
-        <a
-          href="${marineURL(d)}"
-          target="_blank"
-          rel="noopener noreferrer">View the Open-Meteo data source</a>
-      </p>
-    </div>`;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
 function showInfo(type) {
   let title, content;
   if (type === 'about') {
-    title = 'A journal for the ocean-curious.';
+    title = 'Why I start with the light.';
     content = `<p>
-        Below the Surface is a personal exploration journal for discovering the
-        character of a dive destination before a trip becomes a plan.
+        When I think about a dive, I picture the photo I want to bring back.
+        In the first 15 metres, I look for colour in the gaps between corals.
+        A moray’s eye or the markings on a triggerfish can fill a frame.
       </p>
       <p>
-        Follow an interest, collect a few possibilities, and compare the experiences
-        that draw you in. Save your favourites and write a note for your next dive.
+        For a manta, I’d do the opposite. I’d leave most of the frame blue so you
+        can feel the scale of its wings. That choice between a close portrait and
+        a wide silhouette is how I organised this journal.
       </p>
-      <h3>A little care goes a long way.</h3>
+      <h3>Photographing wildlife</h3>
       <p>
         The ocean is a living place. Observe without disturbing, respect local guidance,
         and leave wildlife and historical objects where they belong.
       </p>
       <h3>About the information</h3>
       <p>
-        Destination notes summarize the linked PADI guides. Photographs illustrate the
+        Destination notes summarise the linked PADI guides. Photographs illustrate the
         experience and do not all depict the named site. Ocean conditions come from the
         Open-Meteo Marine API and represent regional surface forecasts.
       </p>
@@ -1090,16 +954,7 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'forecast-refresh')
     renderForecast(button.dataset.target, byId(id), true);
-  if (action === 'forecast-day') {
-    const panel = button.closest('.forecast-panel');
-    $$('.forecast-day', panel).forEach((b) =>
-      b.setAttribute('aria-pressed', String(b === button)),
-    );
-    $('.forecast-day-note', panel).textContent = `${dayLabel(button.dataset.date, {
-      month: 'short',
-      day: 'numeric',
-    })}: daily maximum ${button.dataset.value} m · not a dive safety rating.`;
-  }
+  if (action === 'forecast-day') selectForecastDay(button);
   if (action === 'about-open') showInfo('about');
   if (action === 'credits-open') showInfo('credits');
   if (action === 'film-toggle') toggleFilmPlayback();
@@ -1116,10 +971,12 @@ $('#sort').addEventListener('change', (event) => {
   state.sort = event.target.value;
   renderDestinations();
 });
+
 document.addEventListener('change', (event) => {
   if (event.target.matches('[data-compare]'))
     changeCompare(event.target.dataset.compare, event.target.checked);
 });
+
 document.addEventListener('input', (event) => {
   const textarea = event.target.closest('[data-note]');
   if (!textarea || !journal[textarea.dataset.note]) return;
@@ -1131,6 +988,7 @@ document.addEventListener('input', (event) => {
     status.textContent = `${message} · ${textarea.value.length}/3000`;
   }
 });
+
 document.addEventListener('keydown', (event) => {
   if (!event.target.matches('.profile-tab')) return;
   const tabs = $$('.profile-tab'),
@@ -1148,7 +1006,7 @@ document.addEventListener('keydown', (event) => {
   }
 });
 window.addEventListener('storage', (event) => {
-  if (event.key === STORAGE_KEY) {
+  if (event.key === STORAGE_KEY || event.key === null) {
     journal = readJournal();
     updateSavedButtons();
     if ($('#wishlist-dialog').open) renderWishlist();
@@ -1177,6 +1035,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 let filmUserIntent = null;
 let filmInView = true;
 let filmFailed = false;
+
 function updateFilmControl() {
   const playing = !film.paused && !film.ended;
   filmToggle.classList.toggle('is-playing', playing);
@@ -1232,6 +1091,7 @@ film.addEventListener('error', () => {
   film.classList.remove('is-loaded');
   updateFilmControl();
 });
+
 document.addEventListener('visibilitychange', syncFilmPlayback);
 motionPreference.addEventListener('change', () => {
   filmUserIntent = null;
@@ -1277,6 +1137,15 @@ const marineAtlas = initMarineAtlas({
   onSelectSpecies: chooseSpecies,
   favourites: pixelAquarium,
 });
+
+initPhotoMatches($('.photo-matches'), pixelAquarium);
+
+for (const link of $$('#pixel-reef a[href="#marine-life"]')) {
+  link.addEventListener('click', () => {
+    marineAtlas.setChapter('all');
+    $('#atlas-title').focus({ preventScroll: true });
+  });
+}
 
 $('#pixel-roster').addEventListener('click', (event) => {
   const button = event.target.closest('[data-find-fish]');
@@ -1324,6 +1193,7 @@ window.addEventListener('popstate', () => {
       ?.id || null;
   renderDestinations();
 });
+
 function revealLinkedLife() {
   const id = location.hash.startsWith('#fish-') ? location.hash.slice(6) : null;
   if (id && species.some((s) => s.id === id)) marineAtlas.reveal(id);

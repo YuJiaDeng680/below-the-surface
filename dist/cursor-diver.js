@@ -9,8 +9,10 @@ export function initDiverCursor() {
   layer.setAttribute('popover', 'manual');
   layer.setAttribute('aria-hidden', 'true');
   layer.inert = true;
-  layer.innerHTML = ` <span class="dive-cursor__point"></span>
-    <span class="dive-cursor__diver"><span class="dive-cursor__facing">
+  layer.innerHTML = `
+    <span class="dive-cursor__point"></span>
+    <span class="dive-cursor__diver">
+      <span class="dive-cursor__facing">
         <svg
           class="dive-cursor__art"
           viewBox="0 0 120 64"
@@ -127,7 +129,9 @@ export function initDiverCursor() {
               cy="12"
               r=".8"/>
           </g>
-        </svg> </span></span>`;
+        </svg>
+      </span>
+    </span>`;
   document.body.append(layer);
 
   const point = layer.querySelector('.dive-cursor__point');
@@ -216,7 +220,7 @@ export function initDiverCursor() {
         'is-link',
         Boolean(
           event.target.closest(
-            'a, button, select, input, textarea, label, [role="tab"]',
+            'a, button, select, input, textarea, label, summary, [role="tab"]',
           ),
         ),
       );

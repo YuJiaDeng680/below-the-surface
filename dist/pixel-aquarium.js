@@ -1,5 +1,5 @@
-import { species } from './species.js?v=0.6.0';
-import { pixelFishSVG } from './pixel-fish.js?v=0.6.0';
+import { species } from './species.js?v=1.0.0';
+import { pixelFishSVG } from './pixel-fish.js?v=1.0.0';
 
 export const MARINE_LIKES_KEY = 'below-the-surface-marine-likes-v1';
 

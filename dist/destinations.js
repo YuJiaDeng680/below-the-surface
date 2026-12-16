@@ -29,7 +29,7 @@ export const destinations = [
       'remarkable underwater world. Raja Ampat is a place to look twice: once at the ' +
       'sweep of the reef, then again at the tiny life tucked into it.',
     observations: [
-      'Coral gardens with layers of color and texture.',
+      'Coral gardens with layers of colour and texture.',
       'Reef scenes that invite both wide-angle and close-up photography.',
       'An archipelago to explore slowly, one island at a time.',
     ],
@@ -180,7 +180,7 @@ export const destinations = [
     line: 'Let the reef set the pace.',
     habitat: 'Coral formations & reef walls',
     signature: 'Turtles, reef fish & sponges',
-    lens: 'Reef portraits & colorful textures',
+    lens: 'Reef portraits & colourful textures',
     style: 'Island days & reef exploration',
     lat: 20.35,
     lon: -87.07,
@@ -198,7 +198,7 @@ export const destinations = [
       'I would look for colour in coral and sponge textures, and patient portraits of ' +
       'reef fish. A small subject against the surrounding blue can make a quiet, ' +
       'detailed frame.',
-    prompt: 'Which colors would make it into your notes after a Cozumel dive?',
+    prompt: 'Which colours would make it into your notes after a Cozumel dive?',
     planning:
       'Many Cozumel dives are shaped by current. Work with a local operator to ' +
       'choose a route suited to the day and your experience.',
